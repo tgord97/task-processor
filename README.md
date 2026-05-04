@@ -27,10 +27,12 @@ docker compose up --build
 После запуска:
 
 ```text
-Swagger UI: http://localhost:8080/swagger-ui.html
-Kafka UI:   http://localhost:8090
-Prometheus: http://localhost:9090
-Grafana:    http://localhost:3000
+REST API:        http://localhost:8080
+Swagger UI:      http://localhost:8080/swagger-ui.html
+Kafka UI:        http://localhost:8090
+Prometheus:      http://localhost:9090
+Grafana:         http://localhost:3000
+Actuator health: http://localhost:8080/actuator/health
 ```
 
 Метрики Actuator:
@@ -45,7 +47,7 @@ http://localhost:8080/actuator/prometheus
 Через контейнер Kafka:
 
 ```bash
-docker exec -i task-kafka kafka-console-producer.sh \
+docker exec -i task-kafka /opt/kafka/bin/kafka-console-producer.sh \
   --bootstrap-server localhost:9092 \
   --topic tasks
 ```
@@ -54,6 +56,15 @@ docker exec -i task-kafka kafka-console-producer.sh \
 
 ```json
 {"name":"demo task","durationMs":5000}
+```
+
+Можно отправить сообщение одной командой:
+
+```bash
+echo '{"name":"demo task","durationMs":5000}' | docker exec -i task-kafka \
+  /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 \
+  --topic tasks
 ```
 
 Kafka также доступна с хост-машины по адресу:
@@ -82,16 +93,31 @@ curl http://localhost:8080/api/tasks/1
 }
 ```
 
-## Локальная сборка Gradle
-
-Если Gradle установлен локально:
+Полная быстрая проверка после запуска:
 
 ```bash
-gradle clean test
-gradle bootJar
+curl http://localhost:8080/actuator/health
+
+echo '{"name":"demo task","durationMs":3000}' | docker exec -i task-kafka \
+  /opt/kafka/bin/kafka-console-producer.sh \
+  --bootstrap-server localhost:9092 \
+  --topic tasks
+
+curl http://localhost:8080/api/tasks/1
 ```
 
-Если локального Gradle нет, проект собирается внутри Dockerfile через Gradle-образ.
+Задача сначала может быть в статусе `IN_PROGRESS`, а после завершения должна перейти в `COMPLETED` с `progress = 100`.
+
+## Локальная сборка Gradle
+
+Через Gradle wrapper:
+
+```bash
+./gradlew clean test
+./gradlew bootJar
+```
+
+Если локального Gradle нет, проект также собирается внутри Dockerfile через Gradle-образ.
 
 ## Основные настройки
 
@@ -103,12 +129,14 @@ gradle bootJar
 APP_WORKER_POOL_SIZE=4
 APP_WORKER_BATCH_SIZE=4
 APP_WORKER_MAX_RETRIES=3
-APP_WORKER_POLL_DELAY=1000ms
-APP_WORKER_RETRY_DELAY=30000ms
-APP_WORKER_PROGRESS_INTERVAL=1000ms
-APP_WORKER_STALE_TIMEOUT=15m
+APP_WORKER_POLL_DELAY=1000
+APP_WORKER_RETRY_DELAY=30000
+APP_WORKER_PROGRESS_INTERVAL=1000
+APP_WORKER_STALE_TIMEOUT=900000
 APP_KAFKA_TASK_TOPIC=tasks
 ```
+
+Значения `APP_WORKER_POLL_DELAY`, `APP_WORKER_RETRY_DELAY`, `APP_WORKER_PROGRESS_INTERVAL` и `APP_WORKER_STALE_TIMEOUT` задаются в миллисекундах.
 
 ## Метрики
 

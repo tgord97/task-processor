@@ -43,10 +43,10 @@ app:
     pool-size: ${APP_WORKER_POOL_SIZE:4}
     batch-size: ${APP_WORKER_BATCH_SIZE:4}
     max-retries: ${APP_WORKER_MAX_RETRIES:3}
-    poll-delay: ${APP_WORKER_POLL_DELAY:1000ms}
-    retry-delay: ${APP_WORKER_RETRY_DELAY:30000ms}
-    progress-interval: ${APP_WORKER_PROGRESS_INTERVAL:1000ms}
-    stale-timeout: ${APP_WORKER_STALE_TIMEOUT:15m}
+    poll-delay: ${APP_WORKER_POLL_DELAY:1000}
+    retry-delay: ${APP_WORKER_RETRY_DELAY:30000}
+    progress-interval: ${APP_WORKER_PROGRESS_INTERVAL:1000}
+    stale-timeout: ${APP_WORKER_STALE_TIMEOUT:900000}
 
 management:
   endpoints:
